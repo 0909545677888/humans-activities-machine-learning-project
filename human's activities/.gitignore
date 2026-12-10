@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Raw and processed datasets
+human's activities/data/raw/
+human's activities/data/processed/
+
+# Processed notebook datasets
+human's activities/notebooks/processed/
+
+# Trained models (temporarily excluded)
+human's activities/models/

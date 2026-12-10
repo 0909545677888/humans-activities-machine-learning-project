@@ -1,0 +1,841 @@
+{
+  "source": "03_semi_supervised_training.ipynb",
+  "splits": {
+    "train_subjects": [
+      1,
+      3,
+      5,
+      7,
+      8,
+      14,
+      15,
+      16,
+      19,
+      22,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "train_labeled_rows": 1952,
+    "train_unlabeled_rows": 3611,
+    "val_subjects": [
+      6,
+      11,
+      17,
+      21,
+      23
+    ],
+    "val_rows": 1789,
+    "test_subjects": [
+      2,
+      4,
+      9,
+      10,
+      12,
+      13,
+      18,
+      20,
+      24
+    ],
+    "test_rows": 2947
+  },
+  "labeled_ratio_in_train": 0.35,
+  "activities": [
+    "Walking",
+    "Walking Upstairs",
+    "Walking Downstairs",
+    "Sitting",
+    "Standing",
+    "Laying"
+  ],
+  "models": {
+    "CoTraining (Time+Freq)": {
+      "name": "CoTraining (Time+Freq)",
+      "test_accuracy_pct": 96.3,
+      "test_balanced_acc_pct": 96.31,
+      "test_macro_f1_pct": 96.35,
+      "test_weighted_f1_pct": 96.28,
+      "val_accuracy_pct": 94.91,
+      "val_macro_f1_pct": 94.83,
+      "pseudo_labeled": "3387/3611",
+      "pseudo_label_audit_acc_pct": 97.7,
+      "hyperparameters": "Ridge alpha=5.0, thr=0.85, k/cls=50",
+      "representation": "PowerTransformer (540)",
+      "confusion_matrix_pct": [
+        [
+          99.2,
+          0.2,
+          0.6,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.1,
+          98.5,
+          0.4,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.2,
+          98.8,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.4,
+          0.0,
+          85.1,
+          13.4,
+          1.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          2.4,
+          96.6,
+          0.8
+        ],
+        [
+          0.0,
+          0.0,
+          0.4,
+          0.7,
+          0.0,
+          98.9
+        ]
+      ],
+      "confusion_matrix_counts": [
+        [
+          492,
+          1,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          464,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          415,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          418,
+          66,
+          5
+        ],
+        [
+          0,
+          1,
+          0,
+          13,
+          514,
+          4
+        ],
+        [
+          0,
+          0,
+          2,
+          4,
+          0,
+          531
+        ]
+      ],
+      "per_class": [
+        {
+          "activity": "Walking",
+          "precision_pct": 99.0,
+          "recall_pct": 99.2,
+          "f1_pct": 99.1,
+          "support": 496
+        },
+        {
+          "activity": "Walking Upstairs",
+          "precision_pct": 98.1,
+          "recall_pct": 98.5,
+          "f1_pct": 98.3,
+          "support": 471
+        },
+        {
+          "activity": "Walking Downstairs",
+          "precision_pct": 98.3,
+          "recall_pct": 98.8,
+          "f1_pct": 98.6,
+          "support": 420
+        },
+        {
+          "activity": "Sitting",
+          "precision_pct": 96.1,
+          "recall_pct": 85.1,
+          "f1_pct": 90.3,
+          "support": 491
+        },
+        {
+          "activity": "Standing",
+          "precision_pct": 88.6,
+          "recall_pct": 96.6,
+          "f1_pct": 92.4,
+          "support": 532
+        },
+        {
+          "activity": "Laying",
+          "precision_pct": 98.3,
+          "recall_pct": 98.9,
+          "f1_pct": 98.6,
+          "support": 537
+        }
+      ]
+    },
+    "SelfTraining (SVC-RBF)": {
+      "name": "SelfTraining (SVC-RBF)",
+      "test_accuracy_pct": 94.4,
+      "test_balanced_acc_pct": 94.28,
+      "test_macro_f1_pct": 94.35,
+      "test_weighted_f1_pct": 94.31,
+      "val_accuracy_pct": 93.18,
+      "val_macro_f1_pct": 93.38,
+      "pseudo_labeled": "3611/3611",
+      "pseudo_label_audit_acc_pct": 96.9,
+      "hyperparameters": "C=5.0, threshold=0.85, max_iter=5",
+      "representation": "PowerTransformer (540)",
+      "confusion_matrix_pct": [
+        [
+          98.8,
+          0.8,
+          0.4,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.2,
+          95.1,
+          1.7,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7,
+          4.0,
+          95.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          70.3,
+          27.7,
+          2.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.5,
+          98.5,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      ],
+      "confusion_matrix_counts": [
+        [
+          490,
+          4,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          448,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          17,
+          400,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          345,
+          136,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          8,
+          524,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          537
+        ]
+      ],
+      "per_class": [
+        {
+          "activity": "Walking",
+          "precision_pct": 96.5,
+          "recall_pct": 98.8,
+          "f1_pct": 97.6,
+          "support": 496
+        },
+        {
+          "activity": "Walking Upstairs",
+          "precision_pct": 95.5,
+          "recall_pct": 95.1,
+          "f1_pct": 95.3,
+          "support": 471
+        },
+        {
+          "activity": "Walking Downstairs",
+          "precision_pct": 97.6,
+          "recall_pct": 95.2,
+          "f1_pct": 96.4,
+          "support": 420
+        },
+        {
+          "activity": "Sitting",
+          "precision_pct": 97.7,
+          "recall_pct": 70.3,
+          "f1_pct": 81.8,
+          "support": 491
+        },
+        {
+          "activity": "Standing",
+          "precision_pct": 79.4,
+          "recall_pct": 98.5,
+          "f1_pct": 87.9,
+          "support": 532
+        },
+        {
+          "activity": "Laying",
+          "precision_pct": 98.2,
+          "recall_pct": 100.0,
+          "f1_pct": 99.1,
+          "support": 537
+        }
+      ]
+    },
+    "SelfTraining (LogReg)": {
+      "name": "SelfTraining (LogReg)",
+      "test_accuracy_pct": 90.97,
+      "test_balanced_acc_pct": 90.86,
+      "test_macro_f1_pct": 90.97,
+      "test_weighted_f1_pct": 90.98,
+      "val_accuracy_pct": 90.72,
+      "val_macro_f1_pct": 90.71,
+      "pseudo_labeled": "3442/3611",
+      "pseudo_label_audit_acc_pct": 97.0,
+      "hyperparameters": "C=1.0, threshold=0.85, max_iter=5",
+      "representation": "PowerTransformer (540)",
+      "confusion_matrix_pct": [
+        [
+          98.6,
+          0.4,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.7,
+          90.2,
+          5.1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.5,
+          5.7,
+          88.8,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.4,
+          0.0,
+          76.0,
+          22.6,
+          1.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          6.6,
+          93.2,
+          0.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          0.2,
+          5.6,
+          94.0
+        ]
+      ],
+      "confusion_matrix_counts": [
+        [
+          489,
+          2,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          22,
+          425,
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          23,
+          24,
+          373,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          373,
+          111,
+          5
+        ],
+        [
+          0,
+          1,
+          0,
+          35,
+          496,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          30,
+          505
+        ]
+      ],
+      "per_class": [
+        {
+          "activity": "Walking",
+          "precision_pct": 91.6,
+          "recall_pct": 98.6,
+          "f1_pct": 95.0,
+          "support": 496
+        },
+        {
+          "activity": "Walking Upstairs",
+          "precision_pct": 93.4,
+          "recall_pct": 90.2,
+          "f1_pct": 91.8,
+          "support": 471
+        },
+        {
+          "activity": "Walking Downstairs",
+          "precision_pct": 92.8,
+          "recall_pct": 88.8,
+          "f1_pct": 90.8,
+          "support": 420
+        },
+        {
+          "activity": "Sitting",
+          "precision_pct": 91.2,
+          "recall_pct": 76.0,
+          "f1_pct": 82.9,
+          "support": 491
+        },
+        {
+          "activity": "Standing",
+          "precision_pct": 77.9,
+          "recall_pct": 93.2,
+          "f1_pct": 84.9,
+          "support": 532
+        },
+        {
+          "activity": "Laying",
+          "precision_pct": 99.0,
+          "recall_pct": 94.0,
+          "f1_pct": 96.5,
+          "support": 537
+        }
+      ]
+    },
+    "LabelSpreading": {
+      "name": "LabelSpreading",
+      "test_accuracy_pct": 88.19,
+      "test_balanced_acc_pct": 87.83,
+      "test_macro_f1_pct": 87.94,
+      "test_weighted_f1_pct": 88.01,
+      "val_accuracy_pct": 87.03,
+      "val_macro_f1_pct": 86.63,
+      "pseudo_labeled": "3611/3611",
+      "pseudo_label_audit_acc_pct": 95.4,
+      "hyperparameters": "kernel='knn', n_neighbors=7, alpha=0.4",
+      "representation": "PowerTransformer (540)",
+      "confusion_matrix_pct": [
+        [
+          98.6,
+          0.8,
+          0.6,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          6.8,
+          92.6,
+          0.6,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          8.6,
+          11.2,
+          80.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.4,
+          0.0,
+          66.2,
+          32.2,
+          1.2
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          97.6,
+          0.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          10.2,
+          0.4,
+          89.2
+        ]
+      ],
+      "confusion_matrix_counts": [
+        [
+          489,
+          4,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          32,
+          436,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          47,
+          337,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          325,
+          158,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          13,
+          519,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          55,
+          2,
+          479
+        ]
+      ],
+      "per_class": [
+        {
+          "activity": "Walking",
+          "precision_pct": 87.8,
+          "recall_pct": 98.6,
+          "f1_pct": 92.9,
+          "support": 496
+        },
+        {
+          "activity": "Walking Upstairs",
+          "precision_pct": 89.0,
+          "recall_pct": 92.6,
+          "f1_pct": 90.7,
+          "support": 471
+        },
+        {
+          "activity": "Walking Downstairs",
+          "precision_pct": 98.3,
+          "recall_pct": 80.2,
+          "f1_pct": 88.3,
+          "support": 420
+        },
+        {
+          "activity": "Sitting",
+          "precision_pct": 82.7,
+          "recall_pct": 66.2,
+          "f1_pct": 73.5,
+          "support": 491
+        },
+        {
+          "activity": "Standing",
+          "precision_pct": 76.4,
+          "recall_pct": 97.6,
+          "f1_pct": 85.7,
+          "support": 532
+        },
+        {
+          "activity": "Laying",
+          "precision_pct": 98.8,
+          "recall_pct": 89.2,
+          "f1_pct": 93.7,
+          "support": 537
+        }
+      ]
+    },
+    "LabelPropagation": {
+      "name": "LabelPropagation",
+      "test_accuracy_pct": 87.34,
+      "test_balanced_acc_pct": 87.0,
+      "test_macro_f1_pct": 87.06,
+      "test_weighted_f1_pct": 87.1,
+      "val_accuracy_pct": 86.08,
+      "val_macro_f1_pct": 85.61,
+      "pseudo_labeled": "3611/3611",
+      "pseudo_label_audit_acc_pct": 95.1,
+      "hyperparameters": "kernel='knn', n_neighbors=7",
+      "representation": "PowerTransformer (540)",
+      "confusion_matrix_pct": [
+        [
+          98.4,
+          1.0,
+          0.6,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          6.6,
+          93.0,
+          0.4,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          8.6,
+          10.5,
+          81.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.6,
+          0.0,
+          60.1,
+          38.3,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          2.3,
+          97.7,
+          0.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          10.1,
+          0.2,
+          89.6
+        ]
+      ],
+      "confusion_matrix_counts": [
+        [
+          488,
+          5,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          438,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          44,
+          340,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          295,
+          188,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          12,
+          520,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          54,
+          1,
+          481
+        ]
+      ],
+      "per_class": [
+        {
+          "activity": "Walking",
+          "precision_pct": 87.9,
+          "recall_pct": 98.4,
+          "f1_pct": 92.9,
+          "support": 496
+        },
+        {
+          "activity": "Walking Upstairs",
+          "precision_pct": 89.2,
+          "recall_pct": 93.0,
+          "f1_pct": 91.1,
+          "support": 471
+        },
+        {
+          "activity": "Walking Downstairs",
+          "precision_pct": 98.6,
+          "recall_pct": 81.0,
+          "f1_pct": 88.9,
+          "support": 420
+        },
+        {
+          "activity": "Sitting",
+          "precision_pct": 81.7,
+          "recall_pct": 60.1,
+          "f1_pct": 69.2,
+          "support": 491
+        },
+        {
+          "activity": "Standing",
+          "precision_pct": 73.3,
+          "recall_pct": 97.7,
+          "f1_pct": 83.8,
+          "support": 532
+        },
+        {
+          "activity": "Laying",
+          "precision_pct": 99.0,
+          "recall_pct": 89.6,
+          "f1_pct": 94.0,
+          "support": 537
+        }
+      ]
+    }
+  }
+}

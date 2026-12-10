@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trace — Activity Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <link rel="stylesheet" href="analyze.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-link" aria-label="Trace home">
+        <svg class="brand-mark" viewBox="0 0 36 36" width="26" height="26" fill="none"
+          xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M5.5 23.5C11.5 23.5 14 14 19.5 14C23.6 14 25.2 21 30.5 19.5" stroke="#15181E" stroke-width="2"
+            stroke-linecap="round" />
+          <path d="M5.5 28C13.5 28 16.5 19.5 22.5 19.5C25.8 19.5 27.6 22.8 30.5 22.2" stroke="#1B5E57"
+            stroke-width="1.35" stroke-linecap="round" stroke-dasharray="2.5 3.5" />
+          <circle cx="19.5" cy="14" r="3" fill="#C94A29" />
+        </svg>
+        <span class="brand-name">Trace</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="settings.html" id="btn-settings" class="btn-perf btn-settings">Settings</a>
+        <button type="button" id="btn-model-perf" class="btn-perf">
+          See model's performances
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: CSV Upload & Model Choice -->
+    <section class="panel control-panel" aria-label="Upload and model selection">
+      <div class="panel-head">
+        <h1 class="panel-title">Analyze activity</h1>
+        <p class="panel-subtitle">
+          Upload your sensor CSV and pick one of the five semi-supervised models.
+        </p>
+      </div>
+
+      <div class="field-group">
+        <div class="field-head">
+          <label for="csv-input" class="field-label">Sensor file</label>
+          <span class="field-note">.csv format</span>
+        </div>
+
+        <label id="dropzone" class="dropzone" for="csv-input" tabindex="0">
+          <input id="csv-input" type="file" accept=".csv,text/csv" hidden />
+          <svg class="dropzone-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 16.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16.5" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+          <span id="file-primary-text" class="dropzone-title">Choose a CSV file or drop it here</span>
+          <span id="file-secondary-text" class="dropzone-sub">No file selected</span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <div class="field-head">
+          <span class="field-label">Choose a model</span>
+          <span class="field-note">Best to baseline</span>
+        </div>
+
+        <div id="model-list" class="model-list" role="radiogroup"
+          aria-label="Semi-supervised models ordered by performance">
+          <div class="model-loading">Loading models...</div>
+        </div>
+      </div>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <div class="action-row">
+        <button type="button" id="analyze-btn" class="btn-primary" disabled>
+          <span id="analyze-btn-label">Analyze</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column: Avatar Playback & Results -->
+    <section class="results-column" aria-label="Results and live posture playback">
+      <div id="activity-alert-banner" class="alert-banner" hidden>
+        <div class="alert-banner-main">
+          <strong id="alert-banner-title">Activity alert</strong>
+          <p id="alert-banner-msg">--</p>
+        </div>
+        <div class="alert-banner-side">
+          <span id="alert-live-meter" class="alert-meter-pill">--</span>
+          <a href="settings.html" class="alert-edit-link">Edit rule</a>
+        </div>
+      </div>
+
+      <article class="panel stage-panel">
+        <div class="stage-top">
+          <div class="activity-now">
+            <span class="status-dot" id="live-dot"></span>
+            <span id="current-activity-label" class="activity-name">Waiting for file</span>
+          </div>
+
+          <div class="stage-meta">
+            <span class="meta-item"><span class="meta-muted">Window</span> <strong
+                id="current-window-label">--</strong></span>
+            <span class="meta-item"><span class="meta-muted">Confidence</span> <strong
+                id="current-row-conf">--</strong></span>
+            <span class="meta-item"><span class="meta-muted">Tilt</span> <strong
+                id="current-tilt-label">--</strong></span>
+          </div>
+        </div>
+
+        <div class="avatar-viewport">
+          <svg id="avatar-svg" class="avatar-svg" viewBox="0 0 440 280" role="img"
+            aria-label="Animated side-view human posture">
+            <!-- Clean floor datum -->
+            <line x1="48" y1="238" x2="392" y2="238" stroke="#DDD7CA" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Stairs prop (WALKING_UPSTAIRS / WALKING_DOWNSTAIRS) -->
+            <g id="pose-stairs" opacity="0">
+              <polyline id="stairs-path" points="116,238 162,238 162,216 208,216 208,194 254,194 254,172 302,172"
+                fill="none" stroke="#1B5E57" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="stairs-arrow" d="M322 192 L322 156 M314 164 L322 156 L330 164" fill="none" stroke="#C94A29"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Chair prop (SITTING) -->
+            <g id="pose-chair" opacity="0">
+              <path d="M174 182 L174 238 M224 182 L224 238 M168 182 L230 182 M170 128 L170 182" fill="none"
+                stroke="#C9C1B0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Mat prop (LAYING) -->
+            <g id="pose-mat" opacity="0">
+              <rect x="96" y="226" width="248" height="10" rx="5" fill="#EBE6DA" stroke="#D5CEC0" stroke-width="1.2" />
+            </g>
+
+            <!-- Clean Articulated Human Silhouette -->
+            <g id="avatar-root" transform="translate(220, 150)">
+              <!-- Back Arm & Leg -->
+              <path id="arm-back" d="M 0,-34 L -4,-14 L -8,8" fill="none" stroke="#6E7480" stroke-width="8"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <path id="leg-back" d="M 0,4 L -4,44 L -6,82 L 4,84" fill="none" stroke="#6E7480" stroke-width="9.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Neck & Torso -->
+              <line id="neck" x1="1" y1="-40" x2="2" y2="-49" stroke="#15181E" stroke-width="7.5"
+                stroke-linecap="round" />
+              <line id="torso" x1="0" y1="5" x2="1" y2="-40" stroke="#15181E" stroke-width="17"
+                stroke-linecap="round" />
+
+              <!-- Front Leg -->
+              <path id="leg-front" d="M 0,4 L 4,44 L 6,82 L 16,84" fill="none" stroke="#15181E" stroke-width="10.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Waist Smartphone -->
+              <g id="waist-phone" transform="translate(9, -2)">
+                <rect x="-4" y="-8.5" width="8" height="17" rx="2.5" fill="#C94A29" stroke="#FFFFFF"
+                  stroke-width="1.4" />
+                <circle cx="0" cy="-3.5" r="1.2" fill="#FFFFFF" />
+              </g>
+
+              <!-- Front Arm -->
+              <path id="arm-front" d="M 0,-34 L 5,-14 L 10,8" fill="none" stroke="#15181E" stroke-width="8.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Head -->
+              <circle id="head" cx="3" cy="-62" r="13.5" fill="#15181E" />
+            </g>
+          </svg>
+
+          <div id="empty-overlay" class="empty-overlay">
+            <p>Upload a CSV file and click <strong>Analyze</strong> to see the live posture playback.</p>
+          </div>
+        </div>
+
+        <div class="playback-bar">
+          <div class="transport-controls">
+            <button type="button" id="play-pause-btn" class="btn-transport" disabled>Play</button>
+            <button type="button" id="restart-btn" class="btn-transport btn-transport-ghost" disabled>Restart</button>
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button type="button" class="speed-btn is-active" data-speed="1" disabled>1x</button>
+              <button type="button" class="speed-btn" data-speed="5" disabled>5x</button>
+              <button type="button" class="speed-btn" data-speed="10" disabled>10x</button>
+              <button type="button" class="speed-btn" data-speed="25" disabled>25x</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <span id="time-current" class="time-readout">0.0s</span>
+            <input id="timeline-scrubber" type="range" min="0" max="0" value="0" step="1" disabled
+              aria-label="Playback timeline" />
+            <span id="time-total" class="time-readout">0.0s</span>
+          </div>
+
+          <div id="segment-ribbon" class="segment-ribbon" aria-label="Activity timeline"></div>
+        </div>
+      </article>
+
+      <!-- Confidence & Key Figures -->
+      <div class="kpi-strip">
+        <div class="panel kpi-card kpi-confidence">
+          <span class="kpi-label">Model confidence</span>
+          <strong id="kpi-confidence" class="kpi-value">--</strong>
+          <span id="kpi-confidence-sub" class="kpi-sub">Run an analysis to view confidence</span>
+        </div>
+
+        <div class="panel kpi-card">
+          <span class="kpi-label">Active model</span>
+          <strong id="kpi-model" class="kpi-value kpi-value-sm">--</strong>
+          <span id="kpi-model-tier" class="kpi-sub">Waiting for selection</span>
+        </div>
+
+        <div class="panel kpi-card">
+          <span class="kpi-label">Total duration</span>
+          <strong id="kpi-duration" class="kpi-value">--</strong>
+          <span id="kpi-rows" class="kpi-sub">-- windows</span>
+        </div>
+      </div>
+
+      <!-- Time Breakdown -->
+      <article class="panel stats-panel">
+        <div class="stats-header">
+          <h2 class="stats-title">Time by activity</h2>
+          <span id="dominant-badge" class="dominant-pill">Most frequent: --</span>
+        </div>
+
+        <div id="activity-stats-grid" class="activity-stats-grid"></div>
+      </article>
+
+      <!-- Sequence of Activities -->
+      <article class="panel segments-panel">
+        <div class="stats-header">
+          <h2 class="stats-title">Activity sequence</h2>
+        </div>
+        <div id="segments-list" class="segments-list">
+          <p class="empty-text">Detected activity transitions will appear here once analyzed.</p>
+        </div>
+      </article>
+
+      <!-- Label Propagation 3D Interactive Visualization (only LabelPropagation + <20 samples) -->
+      <article id="viz3d-panel" class="panel viz3d-panel" aria-label="3D Label Propagation visualization">
+        <div class="stats-header">
+          <div>
+            <h2 class="stats-title">Label Propagation in 3D</h2>
+            <p class="panel-subtitle viz3d-sub">
+              Enabled only when <strong>LabelPropagation</strong> is selected and the CSV has fewer than 20 samples.
+            </p>
+          </div>
+          <span id="lp-phase-pill" class="lp-phase-pill" hidden>Initial observations</span>
+        </div>
+
+        <div id="viz3d-empty" class="viz3d-notice">
+          Choose <strong>LabelPropagation</strong> and upload a CSV file with fewer than 20 samples to watch the 3D
+          propagation.
+        </div>
+
+        <div id="viz3d-restricted" class="viz3d-notice viz3d-restricted" hidden>
+          3D Label Propagation visualization is enabled only when LabelPropagation is selected and the file contains
+          fewer than 20 samples.
+        </div>
+
+        <div id="viz3d-stage" class="viz3d-dark-shell" hidden>
+          <!-- Controls + Iteration Slider -->
+          <div class="lp-toolbar">
+            <div class="lp-transport">
+              <button type="button" id="lp-play-btn" class="lp-btn lp-btn-primary">Play</button>
+              <button type="button" id="lp-pause-btn" class="lp-btn" disabled>Pause</button>
+              <button type="button" id="lp-restart-btn" class="lp-btn">Restart</button>
+            </div>
+
+            <div class="lp-slider-wrap">
+              <span id="lp-step-label" class="lp-step-label">Step 0</span>
+              <input id="lp-iter-slider" type="range" min="0" max="10" value="0" step="1"
+                aria-label="Label Propagation stage slider" />
+            </div>
+
+            <div class="lp-speed-group" role="group" aria-label="Animation speed">
+              <button type="button" class="lp-speed-btn" data-lpspeed="0.5">0.5x</button>
+              <button type="button" class="lp-speed-btn is-active" data-lpspeed="1">1x</button>
+              <button type="button" class="lp-speed-btn" data-lpspeed="2">2x</button>
+              <button type="button" class="lp-speed-btn" data-lpspeed="4">4x</button>
+            </div>
+          </div>
+
+          <!-- Activity Class Filters -->
+          <div id="lp-filters" class="lp-filters" aria-label="Activity visibility filters"></div>
+
+          <!-- Dark Plotly 3D Scatter + Side Information Panel -->
+          <div class="lp-main-grid">
+            <div class="lp-plot-wrap">
+              <div id="lp-plotly-div" class="lp-plotly-div"></div>
+              <p class="lp-plot-caption">
+                3D PCA projection is for display only; KNN similarity (K=<span id="lp-k-caption">5</span>) and
+                probabilities run in the full 540-feature space. Click or hover any point to highlight its neighbors.
+              </p>
+            </div>
+
+            <aside class="lp-side-panel" aria-label="Algorithm statistics and selected observation">
+              <div class="lp-side-block">
+                <div class="lp-side-head">
+                  <h3 class="lp-side-title">Propagation status</h3>
+                  <span id="lp-progress-pct" class="lp-progress-pct">0%</span>
+                </div>
+                <div class="lp-progress-track">
+                  <div id="lp-progress-fill" class="lp-progress-fill" style="width:0%"></div>
+                </div>
+
+                <dl class="lp-kv-list">
+                  <div class="lp-kv">
+                    <dt>Algorithm</dt>
+                    <dd id="lp-info-algo">Label Propagation</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Kernel · K</dt>
+                    <dd id="lp-info-kernel">KNN · K=5</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Iteration</dt>
+                    <dd id="lp-info-iter">0</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Predicted labels</dt>
+                    <dd id="lp-info-prop">0</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Still processing</dt>
+                    <dd id="lp-info-pending">--</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Dominant class</dt>
+                    <dd id="lp-info-dom">--</dd>
+                  </div>
+                  <div class="lp-kv">
+                    <dt>Status</dt>
+                    <dd id="lp-info-status">Unlabeled (gray)</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <!-- Selected Point Inspector -->
+              <div class="lp-side-block lp-inspector">
+                <h3 class="lp-side-title">Selected observation</h3>
+                <p id="lp-sel-id" class="lp-sel-sub">Click or hover a point in 3D to inspect probabilities</p>
+                <div id="lp-sel-probs" class="lp-sel-probs"></div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Convergence Summary -->
+          <div id="lp-summary-box" class="lp-summary-box">
+            <div class="lp-summary-top">
+              <div>
+                <h3 class="lp-side-title">Summary &amp; final class distribution</h3>
+                <p id="lp-summary-meta" class="lp-sel-sub">--</p>
+              </div>
+              <span id="lp-conv-badge" class="lp-conv-badge">Waiting to converge</span>
+            </div>
+
+            <div class="lp-summary-stats">
+              <div class="lp-mini-kpi"><span>Total observations</span><strong id="lp-sum-total">--</strong></div>
+              <div class="lp-mini-kpi"><span>Initially pseudo-labeled</span><strong id="lp-sum-init">--</strong></div>
+              <div class="lp-mini-kpi"><span>Classified via propagation</span><strong id="lp-sum-prop">--</strong></div>
+              <div class="lp-mini-kpi"><span>Iterations</span><strong id="lp-sum-iters">--</strong></div>
+              <div class="lp-mini-kpi"><span>Execution time</span><strong id="lp-sum-time">--</strong></div>
+            </div>
+
+            <div id="lp-final-bars" class="lp-final-bars"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Co-Training Dual-View Execution Visualizer (when CoTraining (Time+Freq) is active) -->
+      <article id="cotrain-panel" class="panel cotrain-panel" aria-label="Co-Training dual-view execution" hidden>
+        <div class="stats-header">
+          <div>
+            <h2 class="stats-title">Co-Training dual-view execution</h2>
+            <p class="panel-subtitle">
+              Watch how View 1 (Time features) and View 2 (Frequency features) independently evaluate each window and combine probabilities.
+            </p>
+          </div>
+          <span id="ct-agreement-pill" class="dominant-pill">Views agreed: --</span>
+        </div>
+
+        <div class="ct-toolbar">
+          <div class="ct-transport">
+            <button type="button" id="ct-play-btn" class="btn-transport">Play</button>
+            <button type="button" id="ct-pause-btn" class="btn-transport btn-transport-ghost" disabled>Pause</button>
+            <button type="button" id="ct-restart-btn" class="btn-transport btn-transport-ghost">Restart</button>
+          </div>
+
+          <div class="ct-slider-wrap">
+            <span id="ct-window-readout" class="time-readout">W1 / --</span>
+            <input id="ct-window-slider" type="range" min="0" max="0" value="0" step="1" aria-label="Co-Training window selector" />
+          </div>
+
+          <div class="speed-group" role="group" aria-label="Co-Training playback speed">
+            <button type="button" class="speed-btn ct-speed-btn" data-ctspeed="0.5">0.5x</button>
+            <button type="button" class="speed-btn ct-speed-btn is-active" data-ctspeed="1">1x</button>
+            <button type="button" class="speed-btn ct-speed-btn" data-ctspeed="2">2x</button>
+            <button type="button" class="speed-btn ct-speed-btn" data-ctspeed="4">4x</button>
+          </div>
+        </div>
+
+        <!-- 3-Column Dual-View Fusion Flow -->
+        <div class="ct-bridge-grid">
+          <!-- View 1: Time Domain -->
+          <div class="ct-view-card">
+            <div class="ct-view-head">
+              <div>
+                <h3 class="ct-view-title">View 1 · Time domain</h3>
+                <span id="ct-v1-feats" class="ct-view-sub">-- features</span>
+              </div>
+              <span id="ct-v1-vote" class="ct-vote-pill">--</span>
+            </div>
+            <div id="ct-v1-bars" class="ct-prob-bars"></div>
+          </div>
+
+          <!-- Center Fusion Bridge -->
+          <div class="ct-fusion-card">
+            <span class="ct-fusion-formula">0.5 × (Time + Freq)</span>
+            <div id="ct-consensus-badge" class="ct-consensus-badge">--</div>
+            <div class="ct-final-readout">
+              <strong id="ct-final-label">--</strong>
+              <span id="ct-final-conf">--</span>
+            </div>
+            <div id="ct-final-bars" class="ct-prob-bars"></div>
+            <p id="ct-threshold-note" class="ct-threshold-note">--</p>
+          </div>
+
+          <!-- View 2: Frequency Domain -->
+          <div class="ct-view-card">
+            <div class="ct-view-head">
+              <div>
+                <h3 class="ct-view-title">View 2 · Frequency domain</h3>
+                <span id="ct-v2-feats" class="ct-view-sub">-- features</span>
+              </div>
+              <span id="ct-v2-vote" class="ct-vote-pill">--</span>
+            </div>
+            <div id="ct-v2-bars" class="ct-prob-bars"></div>
+          </div>
+        </div>
+
+        <!-- View Agreement Scatter Plot -->
+        <div class="ct-scatter-wrap">
+          <div class="ct-scatter-head">
+            <h3 class="ct-view-title">Time vs. Frequency confidence across windows</h3>
+            <span id="ct-mean-confs" class="field-note">--</span>
+          </div>
+          <div id="ct-plotly-div" class="ct-plotly-div"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="analyze.js"></script>
+</body>
+
+</html>

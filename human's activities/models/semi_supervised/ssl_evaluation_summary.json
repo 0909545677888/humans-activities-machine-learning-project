@@ -1,0 +1,153 @@
+{
+  "paradigm": "Semi-Supervised Classical Machine Learning (0% supervised-only, 0% deep learning)",
+  "labeled_ratio_in_train": 0.2,
+  "splits": {
+    "train_subjects": [
+      1,
+      3,
+      5,
+      7,
+      8,
+      14,
+      15,
+      16,
+      19,
+      22,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "train_labeled_rows": 1114,
+    "train_unlabeled_rows": 4449,
+    "val_subjects": [
+      6,
+      11,
+      17,
+      21,
+      23
+    ],
+    "val_rows": 1789,
+    "test_subjects": [
+      2,
+      4,
+      9,
+      10,
+      12,
+      13,
+      18,
+      20,
+      24
+    ],
+    "test_rows": 2947
+  },
+  "selected_best_model": "CoTraining (Time+Freq)",
+  "selected_best_params": "Ridge alpha=5.0, thr=0.75, k/cls=25",
+  "selected_best_representation": "PowerTransformer (540)",
+  "validation_results": [
+    {
+      "Algorithm": "CoTraining (Time+Freq)",
+      "Best Representation": "PowerTransformer (540)",
+      "Best Hyperparameters": "Ridge alpha=5.0, thr=0.75, k/cls=25",
+      "Val Accuracy": 0.9424259362772499,
+      "Val Balanced Acc": 0.9415074718393625,
+      "Val Macro-F1": 0.9412004669972861,
+      "Val Weighted-F1": 0.9421403631563774,
+      "D_U Pseudo-Labeled": "2270/4449",
+      "Pseudo-Label Acc (Audit)": 0.9881,
+      "Fit Time (s)": 6.04
+    },
+    {
+      "Algorithm": "SelfTraining (SVC-RBF)",
+      "Best Representation": "PowerTransformer (540)",
+      "Best Hyperparameters": "C=5.0, threshold=0.85, max_iter=5",
+      "Val Accuracy": 0.9122414756847401,
+      "Val Balanced Acc": 0.915768411589295,
+      "Val Macro-F1": 0.9136181631910536,
+      "Val Weighted-F1": 0.9088212223581325,
+      "D_U Pseudo-Labeled": "4375/4449",
+      "Pseudo-Label Acc (Audit)": 0.9493,
+      "Fit Time (s)": 58.04
+    },
+    {
+      "Algorithm": "SelfTraining (LogReg)",
+      "Best Representation": "PowerTransformer (540)",
+      "Best Hyperparameters": "C=0.5, threshold=0.9, max_iter=5",
+      "Val Accuracy": 0.9038569032979318,
+      "Val Balanced Acc": 0.9041093896982687,
+      "Val Macro-F1": 0.9028254879292175,
+      "Val Weighted-F1": 0.901787365734223,
+      "D_U Pseudo-Labeled": "4090/4449",
+      "Pseudo-Label Acc (Audit)": 0.9724,
+      "Fit Time (s)": 7.94
+    },
+    {
+      "Algorithm": "LabelSpreading",
+      "Best Representation": "PowerTransformer (540)",
+      "Best Hyperparameters": "kernel='knn', n_neighbors=7, alpha=0.1",
+      "Val Accuracy": 0.8675237562884293,
+      "Val Balanced Acc": 0.8657027902480188,
+      "Val Macro-F1": 0.8638638445316089,
+      "Val Weighted-F1": 0.8632961550123676,
+      "D_U Pseudo-Labeled": "4449/4449",
+      "Pseudo-Label Acc (Audit)": 0.9348,
+      "Fit Time (s)": 0.59
+    },
+    {
+      "Algorithm": "LabelPropagation",
+      "Best Representation": "PowerTransformer (540)",
+      "Best Hyperparameters": "kernel='knn', n_neighbors=5",
+      "Val Accuracy": 0.8529904974846283,
+      "Val Balanced Acc": 0.8517766957750367,
+      "Val Macro-F1": 0.8485644053595877,
+      "Val Weighted-F1": 0.8466371027797647,
+      "D_U Pseudo-Labeled": "4449/4449",
+      "Pseudo-Label Acc (Audit)": 0.9418,
+      "Fit Time (s)": 0.56
+    }
+  ],
+  "test_results": [
+    {
+      "Algorithm": "CoTraining (Time+Freq)",
+      "Val Macro-F1": 0.9412004669972861,
+      "Test Accuracy": 0.9616559212758737,
+      "Test Balanced Acc": 0.9619141307182256,
+      "Test Macro-F1": 0.9621793753845261,
+      "Test Weighted-F1": 0.9613668786467061
+    },
+    {
+      "Algorithm": "SelfTraining (SVC-RBF)",
+      "Val Macro-F1": 0.9136181631910536,
+      "Test Accuracy": 0.9311163895486936,
+      "Test Balanced Acc": 0.9298436617135625,
+      "Test Macro-F1": 0.9301079353705979,
+      "Test Weighted-F1": 0.9294548749863139
+    },
+    {
+      "Algorithm": "SelfTraining (LogReg)",
+      "Val Macro-F1": 0.9028254879292175,
+      "Test Accuracy": 0.9029521547336274,
+      "Test Balanced Acc": 0.9014554060431132,
+      "Test Macro-F1": 0.9028536783607954,
+      "Test Weighted-F1": 0.9029273796798786
+    },
+    {
+      "Algorithm": "LabelSpreading",
+      "Val Macro-F1": 0.8638638445316089,
+      "Test Accuracy": 0.8771632168306752,
+      "Test Balanced Acc": 0.8739048319427609,
+      "Test Macro-F1": 0.8748888181095452,
+      "Test Weighted-F1": 0.8752842156107796
+    },
+    {
+      "Algorithm": "LabelPropagation",
+      "Val Macro-F1": 0.8485644053595877,
+      "Test Accuracy": 0.8693586698337292,
+      "Test Balanced Acc": 0.8662177169946967,
+      "Test Macro-F1": 0.8665041256056133,
+      "Test Weighted-F1": 0.866527877928715
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Algorithm,Best Representation,Best Hyperparameters,Val Accuracy,Val Balanced Acc,Val Macro-F1,Val Weighted-F1,D_U Pseudo-Labeled,Pseudo-Label Acc (Audit),Fit Time (s)
+CoTraining (Time+Freq),PowerTransformer (540),"Ridge alpha=5.0, thr=0.75, k/cls=25",0.9424259362772499,0.9415074718393625,0.9412004669972861,0.9421403631563774,2270/4449,0.9881,6.04
+SelfTraining (SVC-RBF),PowerTransformer (540),"C=5.0, threshold=0.85, max_iter=5",0.9122414756847401,0.915768411589295,0.9136181631910536,0.9088212223581325,4375/4449,0.9493,58.04
+SelfTraining (LogReg),PowerTransformer (540),"C=0.5, threshold=0.9, max_iter=5",0.9038569032979318,0.9041093896982687,0.9028254879292175,0.901787365734223,4090/4449,0.9724,7.94
+LabelSpreading,PowerTransformer (540),"kernel='knn', n_neighbors=7, alpha=0.1",0.8675237562884293,0.8657027902480188,0.8638638445316089,0.8632961550123676,4449/4449,0.9348,0.59
+LabelPropagation,PowerTransformer (540),"kernel='knn', n_neighbors=5",0.8529904974846283,0.8517766957750367,0.8485644053595877,0.8466371027797647,4449/4449,0.9418,0.56

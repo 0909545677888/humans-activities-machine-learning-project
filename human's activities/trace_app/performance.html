@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trace — Model Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="performance.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-link" aria-label="Trace home">
+        <svg class="brand-mark" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M5.5 23.5C11.5 23.5 14 14 19.5 14C23.6 14 25.2 21 30.5 19.5" stroke="#15181E" stroke-width="2" stroke-linecap="round" />
+          <path d="M5.5 28C13.5 28 16.5 19.5 22.5 19.5C25.8 19.5 27.6 22.8 30.5 22.2" stroke="#1B5E57" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="2.5 3.5" />
+          <circle cx="19.5" cy="14" r="3" fill="#C94A29" />
+        </svg>
+        <span class="brand-name">Trace</span>
+      </a>
+
+      <div class="topbar-actions">
+        <label class="model-switcher-wrap" for="model-switcher">
+          <span class="switcher-label">Model</span>
+          <select id="model-switcher" class="model-switcher" aria-label="Choose model to inspect"></select>
+        </label>
+        <a href="analyze.html" class="btn-back">Back to workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero Intro -->
+    <section class="intro">
+      <div class="intro-main">
+        <span id="model-tier-pill" class="tier-pill tier-1">Loading...</span>
+        <h1 id="page-model-name" class="intro-title">Model performance</h1>
+        <p id="page-model-desc" class="intro-subtitle">
+          Benchmark metrics recorded on the held-out test subjects alongside live results for your uploaded sensor recording.
+        </p>
+      </div>
+    </section>
+
+    <!-- BLOCK 1: STATIC TEST BENCHMARK (Notebook 3) -->
+    <section class="block" aria-labelledby="static-heading">
+      <div class="block-head">
+        <div>
+          <h2 id="static-heading" class="block-title">Held-out test benchmark</h2>
+          <p id="static-split-note" class="block-note">
+            Fixed evaluation from Notebook 03 on unseen test subjects.
+          </p>
+        </div>
+        <span class="scope-tag scope-static">Fixed test set</span>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-card accent-warm">
+          <span class="metric-label">Test accuracy</span>
+          <strong id="static-acc" class="metric-value">--</strong>
+          <span id="static-val-sub" class="metric-sub">Validation --</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Macro F1 score</span>
+          <strong id="static-f1" class="metric-value">--</strong>
+          <span id="static-wf1-sub" class="metric-sub">Weighted F1 --</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Balanced accuracy</span>
+          <strong id="static-bal" class="metric-value">--</strong>
+          <span class="metric-sub">Equal weight across 6 activities</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Pseudo-label audit</span>
+          <strong id="static-pseudo" class="metric-value">--</strong>
+          <span id="static-pseudo-sub" class="metric-sub">Unlabeled pool --</span>
+        </div>
+      </div>
+
+      <div class="benchmark-grid">
+        <!-- Confusion Matrix (%) -->
+        <article class="card matrix-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Confusion matrix (%)</h3>
+              <p id="matrix-hover-hint" class="card-hint">
+                Rows show true activities; columns show model predictions. Hover any cell to inspect.
+              </p>
+            </div>
+          </div>
+
+          <div class="matrix-scroll">
+            <div id="confusion-matrix" class="confusion-grid" role="grid" aria-label="Confusion matrix percentages"></div>
+          </div>
+        </article>
+
+        <!-- Per-activity Precision / Recall / F1 -->
+        <article class="card class-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Performance by activity</h3>
+              <p class="card-hint">F1, recall, and precision on test windows</p>
+            </div>
+          </div>
+          <div id="per-class-list" class="per-class-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BLOCK 2: DYNAMIC CSV ANALYSIS METRICS -->
+    <section class="block" aria-labelledby="dynamic-heading">
+      <div class="block-head">
+        <div>
+          <h2 id="dynamic-heading" class="block-title">Uploaded file results</h2>
+          <p id="dynamic-file-note" class="block-note">
+            Live quality and confidence indicators from your uploaded CSV recording.
+          </p>
+        </div>
+
+        <div class="dynamic-head-right">
+          <span id="dynamic-scope-tag" class="scope-tag scope-live">Waiting for CSV</span>
+          <label class="btn-upload-inline" for="perf-csv-input">
+            <input id="perf-csv-input" type="file" accept=".csv,text/csv" hidden />
+            Analyze another CSV
+          </label>
+        </div>
+      </div>
+
+      <div id="dynamic-error" class="error-banner" role="alert" hidden></div>
+
+      <!-- Empty State when no CSV analyzed yet -->
+      <div id="dynamic-empty" class="card empty-card">
+        <p class="empty-title">No CSV analyzed in this session yet</p>
+        <p class="empty-sub">
+          Upload a sensor CSV on the <a href="analyze.html">workspace page</a> or drop one here using <strong>Analyze another CSV</strong> to view live model confidence and activity stability.
+        </p>
+      </div>
+
+      <!-- Populated Dynamic Content -->
+      <div id="dynamic-content" hidden>
+        <div class="metric-row">
+          <div class="metric-card accent-pine">
+            <span class="metric-label">Mean confidence</span>
+            <strong id="dyn-mean-conf" class="metric-value">--</strong>
+            <span id="dyn-range-sub" class="metric-sub">Min -- to Max --</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">High-confidence windows</span>
+            <strong id="dyn-high-pct" class="metric-value">--</strong>
+            <span id="dyn-high-sub" class="metric-sub">Predictions ≥ 80%</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Decision margin</span>
+            <strong id="dyn-margin" class="metric-value">--</strong>
+            <span class="metric-sub">Lead over 2nd activity</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Analyzed recording</span>
+            <strong id="dyn-duration" class="metric-value">--</strong>
+            <span id="dyn-windows-sub" class="metric-sub">-- windows · -- transitions</span>
+          </div>
+        </div>
+
+        <div class="dynamic-grid">
+          <article class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Confidence across windows</h3>
+                <p id="chart-hover-readout" class="card-hint">Hover along the curve to inspect each window</p>
+              </div>
+              <span id="dyn-uncertain-pill" class="soft-pill">Uncertain (&lt;60%): --</span>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="conf-chart" width="760" height="220"></canvas>
+            </div>
+
+            <div class="dist-wrap">
+              <div class="dist-head">
+                <span>Confidence spread</span>
+                <span id="dist-legend" class="dist-legend"></span>
+              </div>
+              <div id="conf-dist-bar" class="dist-bar"></div>
+            </div>
+          </article>
+
+          <article class="card file-acts-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Detected activity reliability</h3>
+                <p id="dyn-model-used-note" class="card-hint">Confidence &amp; share inside this recording</p>
+              </div>
+            </div>
+            <div id="dyn-activity-list" class="dyn-activity-list"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="performance.js"></script>
+</body>
+</html>

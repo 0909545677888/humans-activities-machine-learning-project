@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trace — Real-Time Activity Recognition and Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="trace-stage">
+    <div class="coordinate-grid" aria-hidden="true"></div>
+    <canvas id="trace-canvas" class="trace-canvas" aria-hidden="true"></canvas>
+
+    <div class="frame-corners" aria-hidden="true">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+    </div>
+
+    <section class="hero" aria-labelledby="trace-title">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 56" width="60" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Open architectural axis ticks -->
+          <line x1="6" y1="28" x2="58" y2="28" stroke="#D7D0C2" stroke-width="1" stroke-dasharray="2 3" />
+          <line x1="32" y1="6" x2="32" y2="50" stroke="#D7D0C2" stroke-width="1" stroke-dasharray="2 3" />
+          <path d="M8 12H13M8 12V17" stroke="#C8C0B0" stroke-width="1.25" stroke-linecap="square" />
+          <path d="M56 44H51M56 44V39" stroke="#C8C0B0" stroke-width="1.25" stroke-linecap="square" />
+
+          <!-- Secondary Deep Pine harmonic curve -->
+          <path d="M11 37.5C17 37.5 20.5 23 26.5 23C31.5 23 33.5 33.5 39 33.5C44.5 33.5 47.5 19.5 53 19.5" stroke="#1B5E57" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+
+          <!-- Primary Deep Obsidian kinetic trace -->
+          <path d="M11 36C16.5 36 18.5 15 24.5 15C30 15 31.5 36.5 37.5 36.5C43.5 36.5 46 14.5 53 14.5" stroke="#15181E" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Origin anchor & Signal Vermilion active endpoint -->
+          <circle cx="11" cy="36" r="2.5" fill="#1B5E57" />
+          <circle cx="53" cy="14.5" r="5.5" stroke="#C94A29" stroke-width="1.25" opacity="0.45" />
+          <circle cx="53" cy="14.5" r="3" fill="#C94A29" />
+        </svg>
+      </div>
+
+      <h1 id="trace-title" class="trace-wordmark">Trace</h1>
+      <p class="trace-slogan">Real-Time Activity Recognition and Tracking</p>
+
+      <div class="cta-wrap">
+        <button type="button" id="get-started-btn" class="btn-start">
+          <span class="btn-ripple-layer" aria-hidden="true"></span>
+          <span class="btn-label">Get started</span>
+          <span class="btn-arrow" aria-hidden="true">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line class="arrow-shaft" x1="1" y1="7" x2="18" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path class="arrow-head" d="M13.5 2.5L18.5 7L13.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </button>
+        <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

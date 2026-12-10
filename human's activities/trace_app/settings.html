@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trace — Alert Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-link" aria-label="Trace home">
+        <svg class="brand-mark" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M5.5 23.5C11.5 23.5 14 14 19.5 14C23.6 14 25.2 21 30.5 19.5" stroke="#15181E" stroke-width="2" stroke-linecap="round" />
+          <path d="M5.5 28C13.5 28 16.5 19.5 22.5 19.5C25.8 19.5 27.6 22.8 30.5 22.2" stroke="#1B5E57" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="2.5 3.5" />
+          <circle cx="19.5" cy="14" r="3" fill="#C94A29" />
+        </svg>
+        <span class="brand-name">Trace</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="analyze.html" class="btn-back">Back to workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="settings-page">
+    <section class="intro">
+      <h1 class="intro-title">Activity alert settings</h1>
+      <p class="intro-subtitle">
+        Tell Trace why you are tracking your activity. Selecting your situation automatically configures which posture or movement triggers an alert and sets the duration threshold in seconds for testing.
+      </p>
+    </section>
+
+    <section class="settings-grid">
+      <!-- Step 1: Purpose Category -->
+      <article class="panel">
+        <div class="panel-head-row">
+          <div>
+            <h2 class="panel-title">I am using Trace for</h2>
+            <p class="panel-sub">Pick a category, then choose the situation that matches your routine.</p>
+          </div>
+          <label class="toggle-wrap" for="alerts-enabled">
+            <input id="alerts-enabled" type="checkbox" checked />
+            <span>Alerts enabled</span>
+          </label>
+        </div>
+
+        <div class="category-tabs" role="tablist" aria-label="Usage purpose">
+          <button type="button" id="cat-health" class="cat-card is-active" data-category="health" role="tab" aria-selected="true">
+            <strong>Health reasons</strong>
+            <span>Desk posture, back strain, or joint recovery</span>
+          </button>
+          <button type="button" id="cat-sports" class="cat-card" data-category="sports" role="tab" aria-selected="false">
+            <strong>Sports reasons</strong>
+            <span>Training blocks, pacing, and avoiding over-rest</span>
+          </button>
+        </div>
+
+        <div class="situations-wrap">
+          <span class="field-label">Select your situation</span>
+          <div id="situations-list" class="situations-list" role="radiogroup" aria-label="Specific situation"></div>
+        </div>
+      </article>
+
+      <!-- Step 2: Auto-Generated Rule & Preview -->
+      <article class="panel rule-panel">
+        <h2 class="panel-title">Generated alert rule</h2>
+        <p class="panel-sub">
+          Time and target activity are generated automatically from your selection (values in seconds for easy CSV testing).
+        </p>
+
+        <div class="rule-sentence-box">
+          <span>Warn me after</span>
+          <div class="input-sec-wrap">
+            <input id="threshold-sec" type="number" min="1" max="86400" step="1" value="8" aria-label="Duration threshold in seconds" />
+            <span>seconds of</span>
+          </div>
+          <select id="target-activity" aria-label="Monitored activity">
+            <option value="SITTING">Sitting</option>
+            <option value="STANDING">Standing</option>
+            <option value="LAYING">Laying / Rest</option>
+            <option value="WALKING">Walking</option>
+            <option value="STAIRS">Walking Upstairs / Downstairs</option>
+            <option value="ACTIVE">Dynamic Movement (Walking + Stairs)</option>
+          </select>
+        </div>
+
+        <div class="preview-card">
+          <span class="preview-kicker">Rule preview</span>
+          <p id="rule-preview-text" class="preview-text">--</p>
+          <p id="rule-advice-text" class="preview-advice">--</p>
+        </div>
+
+        <div class="save-row">
+          <button type="button" id="save-settings-btn" class="btn-save">Save alert settings</button>
+          <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="settings.js"></script>
+</body>
+</html>
